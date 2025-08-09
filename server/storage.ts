@@ -41,7 +41,8 @@ export class MemStorage implements IStorage {
     const session: QuizSession = { 
       ...insertSession, 
       id,
-      completedAt: new Date()
+      completedAt: new Date(),
+      surveyResponse: insertSession.surveyResponse || null
     };
     this.quizSessions.set(id, session);
     return session;

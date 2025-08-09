@@ -26,10 +26,16 @@ interface User {
 }
 
 interface Analytics {
-  ageGroup: string;
-  totalSessions: number;
-  averageScore: number;
-  surveyResponses: string[];
+  under30: {
+    totalSessions: number;
+    averageScore: number;
+    surveyResponses: string[];
+  };
+  over30: {
+    totalSessions: number;
+    averageScore: number;
+    surveyResponses: string[];
+  };
 }
 
 export default function Home() {
@@ -44,6 +50,10 @@ export default function Home() {
 
   const welcomeForm = useForm<WelcomeFormData>({
     resolver: zodResolver(welcomeFormSchema),
+    defaultValues: {
+      userName: "",
+      userAge: 0
+    }
   });
 
   const { data: analytics } = useQuery({
