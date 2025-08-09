@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Fake News</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+        }
+        .question {
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .hidden {
+            display: none;
+        }
+        .option {
+            display: block;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz Fake News</h1>
+        <div id="quiz-container"></div>
+        <button id="next-btn" onclick="nextQuestion()">Próxima</button>
+        <div id="result" class="hidden"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "1. Uma notícia confiável sempre mostra:",
+                options: ["Fonte clara e verificável", "Apenas opinião pessoal", "Título exagerado", "Data indefinida"],
+                answer: 0
+            },
+            {
+                question: "2. Fake news geralmente usam:",
+                options: ["Imagens reais com contexto correto", "Fontes oficiais", "Sensacionalismo e exagero", "Referências confiáveis"],
+                answer: 2
+            },
+            {
+                question: "3. Para verificar se uma notícia é real você deve:",
+                options: ["Compartilhar rápido", "Checar em vários sites confiáveis", "Ignorar", "Olhar só o título"],
+                answer: 1
+            },
+            {
+                question: "4. Uma característica comum de notícias falsas é:",
+                options: ["Gramática perfeita", "Citações reais", "Erros de ortografia", "Data e fonte claras"],
+                answer: 2
+            },
+            {
+                question: "5. Qual é a melhor atitude ao ver uma possível fake news?",
+                options: ["Verificar antes de compartilhar", "Compartilhar sem pensar", "Ignorar sempre", "Alterar o conteúdo"],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        function showQuestion() {
+            const quizContainer = document.getElementById("quiz-container");
+            quizContainer.innerHTML = `
+                <div class="question">${questions[currentQuestion].question}</div>
+                ${questions[currentQuestion].options.map((opt, index) => `
+                    <label class="option">
+                        <input type="radio" name="question" value="${index}"> ${opt}
+                    </label>
+                `).join("")}
+            `;
+        }
+
+        function nextQuestion() {
+            const selected = document.querySelector('input[name="question"]:checked');
+            if (!selected) {
+                alert("Selecione uma opção!");
+                return;
+            }
+            const answer = parseInt(selected.value);
+            userAnswers.push(answer);
+            if (answer === questions[currentQuestion].answer) {
+                score++;
+            }
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showSurvey();
+            }
+        }
+
+        function showSurvey() {
+            document.getElementById("quiz-container").innerHTML = `
+                <h2>Pesquisa Rápida</h2>
+                <label>Você já caiu em fake news?</label><br>
+                <select id="survey-answer">
+                    <option value="">Selecione</option>
+                    <option value="Sim">Sim</option>
+                    <option value="Não">Não</option>
+                    <option value="Talvez">Talvez</option>
+                </select><br><br>
+                <button onclick="finishQuiz()">Enviar e Ver Resultado</button>
+            `;
+            document.getElementById("next-btn").classList.add("hidden");
+        }
+
+        function finishQuiz() {
+            const surveyAnswer = document.getElementById("survey-answer").value;
+            if (!surveyAnswer) {
+                alert("Responda à pesquisa!");
+                return;
+            }
+
+            let results = JSON.parse(localStorage.getItem("quizResults") || "[]");
+            results.push({score: score, survey: surveyAnswer});
+            localStorage.setItem("quizResults", JSON.stringify(results));
+
+            const avgScore = (results.reduce((acc, r) => acc + r.score, 0) / results.length).toFixed(1);
+            document.getElementById("result").innerHTML = `
+                <h2>Resultado</h2>
+                <p>Você acertou <b>${score}</b> de ${questions.length} (${((score/questions.length)*100).toFixed(0)}%).</p>
+                <p>Média de acertos dos participantes: <b>${avgScore}</b> de ${questions.length}.</p>
+                <p>Respostas da pesquisa: ${results.map(r => r.survey).join(", ")}</p>
+            `;
+            document.getElementById("result").classList.remove("hidden");
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
